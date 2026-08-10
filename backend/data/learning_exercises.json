@@ -1,0 +1,357 @@
+{
+  "exercises": [
+    {
+      "id": "cs-networks-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "Computer Networks",
+      "type": "multiple_choice",
+      "question": "Which device is primarily responsible for forwarding packets between different networks?",
+      "options": [
+        "Switch",
+        "Router",
+        "Keyboard",
+        "Monitor"
+      ],
+      "answer": "Router",
+      "explanation": "A router forwards packets between different networks using IP addresses."
+    },
+    {
+      "id": "cs-networks-002",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "Computer Networks",
+      "type": "multiple_choice",
+      "question": "What does IP stand for in computer networking?",
+      "options": [
+        "Internet Protocol",
+        "Internal Process",
+        "Internet Program",
+        "Information Path"
+      ],
+      "answer": "Internet Protocol",
+      "explanation": "IP stands for Internet Protocol and is used for addressing and routing packets across networks."
+    },
+    {
+      "id": "cs-networks-003",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "Computer Networks",
+      "type": "question",
+      "question": "What is the main purpose of an IP address?",
+      "answer": "An IP address identifies a device or network interface on a network so that data can be delivered to the correct destination.",
+      "explanation": "IP addresses provide logical addressing that allows devices to communicate across networks."
+    },
+    {
+      "id": "cs-networks-004",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "OSI Model",
+      "type": "multiple_choice",
+      "question": "How many layers are present in the OSI model?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": "7",
+      "explanation": "The OSI model consists of seven layers: Physical, Data Link, Network, Transport, Session, Presentation, and Application."
+    },
+    {
+      "id": "cs-networks-005",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "OSI Model",
+      "type": "multiple_choice",
+      "question": "Which OSI layer is responsible for routing packets using logical addresses?",
+      "options": [
+        "Physical",
+        "Data Link",
+        "Network",
+        "Application"
+      ],
+      "answer": "Network",
+      "explanation": "The Network layer handles logical addressing and routing between networks."
+    },
+    {
+      "id": "cs-networks-006",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Beginner",
+      "topic": "Computer Networks",
+      "type": "multiple_choice",
+      "question": "Which protocol is commonly used to securely access a website?",
+      "options": [
+        "HTTP",
+        "HTTPS",
+        "FTP",
+        "SMTP"
+      ],
+      "answer": "HTTPS",
+      "explanation": "HTTPS uses encryption through TLS to provide secure communication between a browser and a web server."
+    },
+    {
+      "id": "cs-python-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Beginner",
+      "topic": "Python",
+      "type": "multiple_choice",
+      "question": "Which keyword is used to define a function in Python?",
+      "options": [
+        "function",
+        "define",
+        "def",
+        "fun"
+      ],
+      "answer": "def",
+      "explanation": "Python uses the def keyword to define a function."
+    },
+    {
+      "id": "cs-python-002",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Beginner",
+      "topic": "Python",
+      "type": "question",
+      "question": "What is the output of print(2 + 3) in Python?",
+      "answer": "5",
+      "explanation": "The plus operator adds the two numbers, producing 5."
+    },
+    {
+      "id": "cs-algorithms-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "Algorithms",
+      "type": "multiple_choice",
+      "question": "Which algorithm is commonly used to find the shortest path in a graph with non-negative edge weights?",
+      "options": [
+        "Binary Search",
+        "Dijkstra's Algorithm",
+        "Bubble Sort",
+        "Linear Search"
+      ],
+      "answer": "Dijkstra's Algorithm",
+      "explanation": "Dijkstra's algorithm finds shortest paths from a source vertex when edge weights are non-negative."
+    },
+    {
+      "id": "cs-data-structures-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Beginner",
+      "topic": "Data Structures",
+      "type": "multiple_choice",
+      "question": "Which data structure follows the Last In, First Out principle?",
+      "options": [
+        "Queue",
+        "Stack",
+        "Array",
+        "Graph"
+      ],
+      "answer": "Stack",
+      "explanation": "A stack follows LIFO, meaning the most recently inserted element is removed first."
+    },
+    {
+      "id": "cs-sql-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "SQL",
+      "type": "multiple_choice",
+      "question": "Which SQL command is used to retrieve data from a database?",
+      "options": [
+        "INSERT",
+        "UPDATE",
+        "SELECT",
+        "DELETE"
+      ],
+      "answer": "SELECT",
+      "explanation": "The SELECT statement is used to retrieve data from one or more database tables."
+    },
+    {
+      "id": "cs-sql-002",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "SQL Joins",
+      "type": "multiple_choice",
+      "question": "Which SQL JOIN returns matching rows from both tables?",
+      "options": [
+        "INNER JOIN",
+        "LEFT JOIN",
+        "RIGHT JOIN",
+        "FULL OUTER JOIN"
+      ],
+      "answer": "INNER JOIN",
+      "explanation": "An INNER JOIN returns rows where the join condition matches in both tables."
+    },
+    {
+      "id": "cs-operating-systems-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "Operating Systems",
+      "type": "multiple_choice",
+      "question": "Which component of an operating system manages running processes?",
+      "options": [
+        "Process scheduler",
+        "Web browser",
+        "Compiler",
+        "Text editor"
+      ],
+      "answer": "Process scheduler",
+      "explanation": "The process scheduler decides which processes receive CPU time."
+    },
+    {
+      "id": "cs-dbms-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "DBMS",
+      "type": "multiple_choice",
+      "question": "What is the primary purpose of a primary key in a relational database?",
+      "options": [
+        "To store passwords",
+        "To uniquely identify each row",
+        "To delete duplicate tables",
+        "To connect to the internet"
+      ],
+      "answer": "To uniquely identify each row",
+      "explanation": "A primary key uniquely identifies each record in a relational table."
+    },
+    {
+      "id": "cs-cybersecurity-001",
+      "language": "English",
+      "subject": "Computer Science",
+      "level": "Intermediate",
+      "topic": "Cybersecurity",
+      "type": "multiple_choice",
+      "question": "Which practice provides an additional layer of security beyond a password?",
+      "options": [
+        "Two-factor authentication",
+        "Using the same password everywhere",
+        "Disabling updates",
+        "Sharing passwords"
+      ],
+      "answer": "Two-factor authentication",
+      "explanation": "Two-factor authentication requires an additional verification factor in addition to a password."
+    },
+
+    {
+      "id": "eng-grammar-001",
+      "language": "English",
+      "subject": "English",
+      "level": "Class 6",
+      "topic": "Grammar",
+      "type": "multiple_choice",
+      "question": "Which sentence is grammatically correct?",
+      "options": [
+        "She go to school every day.",
+        "She goes to school every day.",
+        "She going to school every day.",
+        "She gone to school every day."
+      ],
+      "answer": "She goes to school every day.",
+      "explanation": "The subject 'She' takes the singular verb 'goes' in the simple present tense."
+    },
+    {
+      "id": "eng-vocab-001",
+      "language": "English",
+      "subject": "English",
+      "level": "Class 6",
+      "topic": "Vocabulary",
+      "type": "multiple_choice",
+      "question": "What does the word 'curious' mean?",
+      "options": [
+        "Wanting to learn or know something",
+        "Feeling very tired",
+        "Moving very slowly",
+        "Being afraid of something"
+      ],
+      "answer": "Wanting to learn or know something",
+      "explanation": "A curious person wants to discover or understand something."
+    },
+    {
+      "id": "eng-grammar-002",
+      "language": "English",
+      "subject": "English",
+      "level": "Class 8",
+      "topic": "Grammar",
+      "type": "multiple_choice",
+      "question": "Choose the correct form: 'If I ___ enough time, I would learn another language.'",
+      "options": [
+        "have",
+        "had",
+        "has",
+        "having"
+      ],
+      "answer": "had",
+      "explanation": "The sentence describes a hypothetical situation, so 'had' is used."
+    },
+
+    {
+      "id": "math-algebra-001",
+      "language": "English",
+      "subject": "Mathematics",
+      "level": "Class 8",
+      "topic": "Algebra",
+      "type": "multiple_choice",
+      "question": "If x + 5 = 12, what is the value of x?",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": "7",
+      "explanation": "Subtract 5 from both sides: x = 12 - 5, so x = 7."
+    },
+    {
+      "id": "math-fractions-001",
+      "language": "English",
+      "subject": "Mathematics",
+      "level": "Class 7",
+      "topic": "Fractions",
+      "type": "question",
+      "question": "What is one half plus one fourth?",
+      "answer": "Three fourths",
+      "explanation": "One half is equal to two fourths. Two fourths plus one fourth equals three fourths."
+    },
+
+    {
+      "id": "science-physics-001",
+      "language": "English",
+      "subject": "Science",
+      "level": "Class 8",
+      "topic": "Physics",
+      "type": "multiple_choice",
+      "question": "What force pulls objects toward the Earth?",
+      "options": [
+        "Magnetic force",
+        "Gravitational force",
+        "Frictional force",
+        "Electrical force"
+      ],
+      "answer": "Gravitational force",
+      "explanation": "Gravity is the force that attracts objects toward the Earth."
+    },
+
+    {
+      "id": "communication-001",
+      "language": "English",
+      "subject": "Communication",
+      "level": "Beginner",
+      "topic": "Speaking",
+      "type": "open_ended",
+      "question": "Imagine you are meeting a new classmate. How would you introduce yourself politely?",
+      "answer": "There can be many appropriate answers. A good introduction should include a greeting and basic information about yourself."
+    }
+  ]
+}
