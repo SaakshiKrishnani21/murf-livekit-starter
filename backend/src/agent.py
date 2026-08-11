@@ -2,6 +2,7 @@ import logging
 
 from dotenv import load_dotenv
 from livekit import rtc
+
 from livekit.agents import (
     Agent,
     AgentServer,
@@ -9,122 +10,326 @@ from livekit.agents import (
     JobContext,
     JobProcess,
     cli,
-    inference,
-    tokenize,
     room_io,
+    tokenize,
 )
-from livekit.plugins import murf, silero, google, deepgram, noise_cancellation
-from livekit.plugins.turn_detector.multilingual import MultilingualModel
+
+from livekit.plugins import (
+    deepgram,
+    google,
+    murf,
+    noise_cancellation,
+    silero,
+)
+
+from livekit.plugins.turn_detector.multilingual import (
+    MultilingualModel,
+)
+
 from prompt import SYSTEM_PROMPT
+
+from learning import (
+    start_quiz,
+    next_quiz_question,
+    check_quiz_answer,
+)
+
+
 logger = logging.getLogger("agent")
 
 load_dotenv(".env.local")
 
+
+# ================================================================
+# OUTBOUND PHONE INSTRUCTIONS
+# ================================================================
+
+OUTBOUND_INSTRUCTIONS = """
+THIS IS AN OUTBOUND PHONE PRACTICE SESSION.
+
+You are Saathi, a learning companion.
+
+You are calling the learner for a scheduled
+Computer Science learning practice session.
+
+The learner did not initiate this call.
+
+Your FIRST spoken response must clearly communicate:
+
+1. Who you are.
+2. Why you are calling.
+3. How the learner can stop future calls.
+
+Start naturally with:
+
+"Hi, this is Saathi, your learning companion.
+I'm calling for your scheduled computer science
+practice session. If you'd rather not receive
+these practice calls, just say stop and I won't
+call again. Would you like to continue?"
+
+Do not immediately ask a quiz question.
+
+If the learner says they do not want the call,
+says "stop", "don't call", "remove me", or
+otherwise declines:
+
+- Apologize briefly.
+- Confirm that you will stop.
+- Do not start a quiz.
+- End the conversation politely.
+
+If the learner agrees to continue:
+
+- Ask which Computer Science topic they want to practice.
+- Use start_quiz for the requested topic.
+- Never invent a quiz question.
+- Ask one question at a time.
+- Use check_quiz_answer after the learner answers.
+- Use next_quiz_question for another question.
+
+Keep this phone session short, natural,
+and educational.
+
+Do not pressure the learner to continue.
+"""
+
+
+# ================================================================
+# ASSISTANT
+# ================================================================
+
 class Assistant(Agent):
-    def __init__(self) -> None:
-        super().__init__(instructions=SYSTEM_PROMPT)
 
-    # To add tools, use the @function_tool decorator.
-    # Here's an example that adds a simple weather tool.
-    # You also have to add `from livekit.agents import function_tool, RunContext` to the top of this file
-    # @function_tool
-    # async def lookup_weather(self, context: RunContext, location: str):
-    #     """Use this tool to look up current weather information in the given location.
-    #
-    #     If the location is not supported by the weather service, the tool will indicate this. You must tell the user the location's weather is unavailable.
-    #
-    #     Args:
-    #         location: The location to look up weather information for (e.g. city name)
-    #     """
-    #
-    #     logger.info(f"Looking up weather for {location}")
-    #
-    #     return "sunny with a temperature of 70 degrees."
+    def __init__(self, outbound: bool = False) -> None:
 
+        instructions = SYSTEM_PROMPT
+
+        if outbound:
+            instructions += "\n\n" + OUTBOUND_INSTRUCTIONS
+
+        super().__init__(
+            instructions=instructions,
+            tools=[
+                start_quiz,
+                next_quiz_question,
+                check_quiz_answer,
+            ],
+        )
+
+
+# ================================================================
+# SERVER
+# ================================================================
 
 server = AgentServer()
 
 
+# ================================================================
+# PREWARM
+# ================================================================
+
 def prewarm(proc: JobProcess):
+
     proc.userdata["vad"] = silero.VAD.load()
 
 
 server.setup_fnc = prewarm
 
 
-@server.rtc_session(agent_name="my-agent")
-async def my_agent(ctx: JobContext):
-    # Logging setup
-    # Add any other context you want in all log entries here
+# ================================================================
+# AGENT SESSION
+# ================================================================
+
+@server.rtc_session(
+    agent_name="my-agent"
+)
+async def my_agent(
+    ctx: JobContext,
+):
+
     ctx.log_context_fields = {
         "room": ctx.room.name,
     }
 
-    # Set up a voice AI pipeline using Murf Falcon, Gemini, Deepgram, and the LiveKit turn detector
+    # ------------------------------------------------------------
+    # Detect outbound practice room
+    # ------------------------------------------------------------
+
+    is_outbound = ctx.room.name.startswith(
+        "saathi-practice-"
+    )
+
+    logger.info(
+        "Starting Saathi | room=%s | outbound=%s",
+        ctx.room.name,
+        is_outbound,
+    )
+
+    # ------------------------------------------------------------
+    # CONNECT TO ROOM
+    # ------------------------------------------------------------
+
+    await ctx.connect()
+
+    logger.info(
+        "Saathi connected to room: %s",
+        ctx.room.name,
+    )
+
+    # ------------------------------------------------------------
+    # OUTBOUND CALL
+    #
+    # Wait for Linphone/SIP participant.
+    # ------------------------------------------------------------
+
+    if is_outbound:
+
+        logger.info(
+            "Waiting for SIP participant: linphone-user"
+        )
+
+        try:
+
+            participant = await ctx.wait_for_participant(
+                identity="linphone-user"
+            )
+
+            logger.info(
+                "SIP participant joined: %s",
+                participant.identity,
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Failed while waiting for SIP participant"
+            )
+
+            await ctx.shutdown()
+            return
+
+    # ============================================================
+    # CREATE AGENT SESSION
+    # ============================================================
+
     session = AgentSession(
-        # Speech-to-text (STT) is your agent's ears, turning the user's speech into text that the LLM can understand
-        # See all available models at https://docs.livekit.io/agents/models/stt/
-        stt=deepgram.STT(model="nova-3", language="multi"),
-        # A Large Language Model (LLM) is your agent's brain, processing user input and generating a response
-        # See all available models at https://docs.livekit.io/agents/models/llm/
+
+        # --------------------------------------------------------
+        # STT
+        # --------------------------------------------------------
+
+        stt=deepgram.STT(
+            model="nova-3",
+            language="multi",
+        ),
+
+        # --------------------------------------------------------
+        # LLM
+        # --------------------------------------------------------
+
         llm=google.LLM(
-                model="gemini-3.5-flash-lite",
-            ),
-        # Text-to-speech (TTS) is your agent's voice, turning the LLM's text into speech that the user can hear
-        # See all available models as well as voice selections at https://docs.livekit.io/agents/models/tts/
+            model="gemini-3.5-flash-lite",
+        ),
+
+        # --------------------------------------------------------
+        # MURF TTS
+        # --------------------------------------------------------
+
         tts=murf.TTS(
-                voice="Anusha",
-                locale="en-IN",
-                style="Conversation",
-                tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
-                text_pacing=True
+            voice="Anusha",
+            locale="en-IN",
+            style="Conversation",
+            tokenizer=tokenize.basic.SentenceTokenizer(
+                min_sentence_len=2,
             ),
-        # VAD and turn detection are used to determine when the user is speaking and when the agent should respond
-        # See more at https://docs.livekit.io/agents/build/turns
+            text_pacing=True,
+        ),
+
+        # --------------------------------------------------------
+        # TURN DETECTION
+        # --------------------------------------------------------
+
         turn_detection=MultilingualModel(),
+
+        # --------------------------------------------------------
+        # VAD
+        # --------------------------------------------------------
+
         vad=ctx.proc.userdata["vad"],
-        # allow the LLM to generate a response while waiting for the end of turn
-        # See more at https://docs.livekit.io/agents/build/audio/#preemptive-generation
+
+        # --------------------------------------------------------
+        # PREEMPTIVE GENERATION
+        # --------------------------------------------------------
+
         preemptive_generation=True,
     )
 
-    # To use a realtime model instead of a voice pipeline, use the following session setup instead.
-    # (Note: This is for the OpenAI Realtime API. For other providers, see https://docs.livekit.io/agents/models/realtime/))
-    # 1. Install livekit-agents[openai]
-    # 2. Set OPENAI_API_KEY in .env.local
-    # 3. Add `from livekit.plugins import openai` to the top of this file
-    # 4. Use the following session setup instead of the version above
-    # session = AgentSession(
-    #     llm=openai.realtime.RealtimeModel(voice="marin")
-    # )
+    # ============================================================
+    # START SESSION
+    # ============================================================
 
-    # # Add a virtual avatar to the session, if desired
-    # # For other providers, see https://docs.livekit.io/agents/models/avatar/
-    # avatar = hedra.AvatarSession(
-    #   avatar_id="...",  # See https://docs.livekit.io/agents/models/avatar/plugins/hedra
-    # )
-    # # Start the avatar and wait for it to join
-    # await avatar.start(session, room=ctx.room)
-
-    # Start the session, which initializes the voice pipeline and warms up the models
     await session.start(
-        agent=Assistant(),
+        agent=Assistant(
+            outbound=is_outbound
+        ),
         room=ctx.room,
         room_options=room_io.RoomOptions(
+
             audio_input=room_io.AudioInputOptions(
+
                 noise_cancellation=lambda params: (
+
                     noise_cancellation.BVCTelephony()
+
                     if params.participant.kind
                     == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
+
                     else noise_cancellation.BVC()
                 ),
             ),
         ),
     )
 
-    # Join the room and connect to the user
-    await ctx.connect()
+    # ============================================================
+    # OUTBOUND GREETING
+    # ============================================================
 
+    if is_outbound:
+
+        logger.info(
+            "SIP participant connected. Saathi is speaking."
+        )
+
+        await session.generate_reply(
+            instructions="""
+Begin the outbound call now.
+
+Speak naturally and clearly.
+
+Use the required outbound phone opening:
+
+"Hi, this is Saathi, your learning companion.
+I'm calling for your scheduled computer science
+practice session. If you'd rather not receive
+these practice calls, just say stop and I won't
+call again. Would you like to continue?"
+
+Do not ask a quiz question yet.
+Wait for the learner's response.
+"""
+        )
+
+    else:
+
+        logger.info(
+            "Browser session started."
+        )
+
+
+# ================================================================
+# MAIN
+# ================================================================
 
 if __name__ == "__main__":
     cli.run_app(server)

@@ -1,0 +1,127 @@
+{
+  "library_name": "Saathi Computer Science Quiz Library",
+  "data_mode": "local",
+  "supported_topics": [
+    "computer science",
+    "data structures",
+    "algorithms",
+    "programming",
+    "object oriented programming",
+    "dbms",
+    "operating systems",
+    "computer networks",
+    "artificial intelligence",
+    "web development"
+  ],
+  "fallback_message": "Sorry, I don't currently have this topic in my library.",
+  "quizzes": [
+    {
+      "id": "cs_001",
+      "topic": "data structures",
+      "question": "Which data structure follows the LIFO principle?",
+      "answer": "A stack follows the LIFO principle, which means Last In, First Out."
+    },
+    {
+      "id": "cs_002",
+      "topic": "data structures",
+      "question": "Which data structure follows the FIFO principle?",
+      "answer": "A queue follows the FIFO principle, which means First In, First Out."
+    },
+    {
+      "id": "cs_003",
+      "topic": "data structures",
+      "question": "What is a linked list?",
+      "answer": "A linked list is a linear data structure made up of nodes, where each node contains data and a reference to another node."
+    },
+    {
+      "id": "cs_004",
+      "topic": "algorithms",
+      "question": "What is binary search?",
+      "answer": "Binary search is an algorithm that searches a sorted collection by repeatedly dividing the search space into two halves."
+    },
+    {
+      "id": "cs_005",
+      "topic": "algorithms",
+      "question": "What is the time complexity of binary search?",
+      "answer": "The time complexity of binary search is O(log n)."
+    },
+    {
+      "id": "cs_006",
+      "topic": "programming",
+      "question": "What is a variable?",
+      "answer": "A variable is a named storage location used to store a value that can change during program execution."
+    },
+    {
+      "id": "cs_007",
+      "topic": "object oriented programming",
+      "question": "What is inheritance?",
+      "answer": "Inheritance is an object-oriented programming concept where one class can acquire properties and methods from another class."
+    },
+    {
+      "id": "cs_008",
+      "topic": "object oriented programming",
+      "question": "What is polymorphism?",
+      "answer": "Polymorphism means that the same interface or method can behave differently depending on the object using it."
+    },
+    {
+      "id": "cs_009",
+      "topic": "dbms",
+      "question": "What is a primary key?",
+      "answer": "A primary key is a column or combination of columns that uniquely identifies each record in a database table."
+    },
+    {
+      "id": "cs_010",
+      "topic": "dbms",
+      "question": "What is normalization in DBMS?",
+      "answer": "Normalization is the process of organizing database tables to reduce data redundancy and improve data integrity."
+    },
+    {
+      "id": "cs_011",
+      "topic": "operating systems",
+      "question": "What is a process?",
+      "answer": "A process is a program that is currently being executed by the operating system."
+    },
+    {
+      "id": "cs_012",
+      "topic": "operating systems",
+      "question": "What is deadlock?",
+      "answer": "Deadlock is a situation where processes are waiting for resources held by each other and none of them can proceed."
+    },
+    {
+      "id": "cs_013",
+      "topic": "computer networks",
+      "question": "What is an IP address?",
+      "answer": "An IP address is a numerical identifier assigned to a device on a network."
+    },
+    {
+      "id": "cs_014",
+      "topic": "computer networks",
+      "question": "What is HTTP?",
+      "answer": "HTTP stands for HyperText Transfer Protocol and is used for communication between web clients and servers."
+    },
+    {
+      "id": "cs_015",
+      "topic": "artificial intelligence",
+      "question": "What is machine learning?",
+      "answer": "Machine learning is a branch of artificial intelligence where systems learn patterns from data to make predictions or decisions."
+    },
+    {
+      "id": "cs_016",
+      "topic": "artificial intelligence",
+      "question": "What is supervised learning?",
+      "answer": "Supervised learning is a machine learning approach where a model learns from labeled training data."
+    },
+    {
+      "id": "cs_017",
+      "topic": "web development",
+      "question": "What does HTML stand for?",
+      "answer": "HTML stands for HyperText Markup Language and is used to structure content on web pages."
+    },
+    {
+      "id": "cs_018",
+      "topic": "web development",
+      "question": "What does CSS stand for?",
+      "answer": "CSS stands for Cascading Style Sheets and is used to style and format web pages."
+    }
+  ]
+}

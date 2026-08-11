@@ -828,6 +828,467 @@
 }
 
 /* =========================================================
+   IN-CALL VIEW (Connecting / Listening / Thinking / Speaking)
+   ========================================================= */
+
+.saathi-call-page {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  height: 100svh;
+  width: 100%;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 50% 15%,
+      oklch(0.52 0.18 250 / 5%),
+      transparent 35%
+    ),
+    var(--background);
+
+  color: var(--foreground);
+}
+
+.saathi-call-header {
+  position: relative;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  max-width: 1180px;
+
+  margin: 0 auto;
+
+  padding: 20px 24px;
+}
+
+.saathi-brand-compact {
+  gap: 8px;
+}
+
+.saathi-logo-sm {
+  width: 32px;
+  height: 32px;
+
+  border-radius: 10px;
+
+  font-size: 15px;
+}
+
+.saathi-brand-name-sm {
+  font-size: 11px;
+}
+
+.saathi-call-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 8px 13px;
+
+  border: 1px solid var(--border);
+  border-radius: 999px;
+
+  background: color-mix(in oklch, var(--card) 75%, transparent);
+
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.saathi-call-badge-connecting .saathi-status-dot {
+  background: oklch(0.7 0.15 88);
+  box-shadow: 0 0 0 4px oklch(0.7 0.15 88 / 15%);
+}
+
+.saathi-call-badge-listening .saathi-status-dot {
+  background: oklch(0.67 0.18 155);
+  box-shadow: 0 0 0 4px oklch(0.67 0.18 155 / 15%);
+}
+
+.saathi-call-badge-thinking .saathi-status-dot {
+  background: oklch(0.62 0.14 175);
+  box-shadow: 0 0 0 4px oklch(0.62 0.14 175 / 15%);
+}
+
+.saathi-call-badge-speaking .saathi-status-dot {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px oklch(0.52 0.18 250 / 18%);
+}
+
+.saathi-call-main {
+  position: relative;
+  z-index: 5;
+
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: min(100% - 40px, 640px);
+
+  margin: 0 auto;
+
+  text-align: center;
+}
+
+.saathi-call-orb-wrap {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 220px;
+  height: 220px;
+
+  border-radius: 999px;
+
+  margin-bottom: 28px;
+}
+
+.saathi-call-visualizer {
+  width: 220px !important;
+  height: 220px !important;
+}
+
+.saathi-call-orb-wrap-listening {
+  animation: saathi-breathe 2.4s ease-in-out infinite;
+}
+
+.saathi-call-orb-wrap-speaking {
+  animation: saathi-breathe 1.2s ease-in-out infinite;
+}
+
+.saathi-call-spinner {
+  width: 64px;
+  height: 64px;
+
+  border-radius: 999px;
+
+  border: 4px solid oklch(0.52 0.18 250 / 15%);
+  border-top-color: var(--primary);
+
+  animation: saathi-spin 0.9s linear infinite;
+}
+
+.saathi-call-title {
+  margin: 0;
+
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 750;
+
+  letter-spacing: -0.02em;
+}
+
+.saathi-call-caption {
+  margin: 10px 0 0;
+
+  max-width: 380px;
+
+  color: var(--muted-foreground);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.saathi-call-controls {
+  position: relative;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  padding: 0 20px 34px;
+}
+
+.saathi-mic-toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+
+  height: 52px;
+  padding: 0 20px !important;
+
+  border-radius: 999px !important;
+  border: 1px solid var(--border) !important;
+
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.saathi-mic-toggle[data-state='off'] {
+  border-color: oklch(0.58 0.22 25 / 30%) !important;
+  background: oklch(0.58 0.22 25 / 8%) !important;
+  color: oklch(0.58 0.22 25) !important;
+}
+
+.saathi-mic-toggle-label {
+  white-space: nowrap;
+}
+
+.saathi-end-call-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  height: 52px;
+  padding: 0 22px;
+
+  border: 0;
+  border-radius: 999px;
+
+  background: oklch(0.58 0.22 25);
+  color: white;
+
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.saathi-end-call-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px oklch(0.58 0.22 25 / 25%);
+}
+
+@keyframes saathi-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes saathi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+   CALL ENDED VIEW
+   ========================================================= */
+
+.saathi-ended-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100svh;
+}
+
+.saathi-ended-card {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: min(100% - 40px, 420px);
+
+  padding: 40px 28px;
+
+  border: 1px solid var(--border);
+  border-radius: 24px;
+
+  background: var(--card);
+
+  text-align: center;
+
+  box-shadow: 0 20px 60px oklch(0.22 0.035 235 / 8%);
+}
+
+.saathi-ended-icon {
+  width: 56px;
+  height: 56px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+
+  background: var(--secondary);
+
+  font-size: 26px;
+}
+
+.saathi-ended-title {
+  margin: 18px 0 0;
+
+  font-size: 24px;
+  font-weight: 750;
+
+  letter-spacing: -0.02em;
+}
+
+.saathi-ended-description {
+  margin: 8px 0 0;
+
+  color: var(--muted-foreground);
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   MICROPHONE BLOCKED VIEW
+   ========================================================= */
+
+.saathi-mic-blocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 100svh;
+}
+
+.saathi-mic-blocked-card {
+  position: relative;
+  z-index: 5;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: min(100% - 40px, 460px);
+
+  padding: 40px 30px;
+
+  border: 1px solid oklch(0.58 0.22 25 / 20%);
+  border-radius: 24px;
+
+  background: var(--card);
+
+  text-align: center;
+
+  box-shadow: 0 20px 60px oklch(0.22 0.035 235 / 8%);
+}
+
+.saathi-mic-blocked-icon {
+  position: relative;
+
+  width: 56px;
+  height: 56px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+
+  background: oklch(0.58 0.22 25 / 10%);
+
+  font-size: 24px;
+}
+
+.saathi-mic-blocked-slash {
+  position: absolute;
+
+  width: 3px;
+  height: 44px;
+
+  background: oklch(0.58 0.22 25);
+
+  border-radius: 999px;
+
+  transform: rotate(45deg);
+}
+
+.saathi-mic-blocked-title {
+  margin: 18px 0 0;
+
+  font-size: 21px;
+  font-weight: 750;
+
+  letter-spacing: -0.02em;
+}
+
+.saathi-mic-blocked-description {
+  margin: 8px 0 0;
+
+  color: var(--muted-foreground);
+
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.saathi-mic-blocked-steps {
+  width: 100%;
+
+  margin-top: 20px;
+  padding: 14px 16px;
+
+  border: 1px solid var(--border);
+  border-radius: 14px;
+
+  background: var(--muted);
+
+  text-align: left;
+}
+
+.saathi-mic-blocked-steps-title {
+  margin: 0 0 6px;
+
+  color: var(--foreground);
+
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.saathi-mic-blocked-steps ol {
+  margin: 0;
+  padding-left: 18px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  color: var(--muted-foreground);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================================
    RESPONSIVE
    ========================================================= */
 
@@ -852,6 +1313,22 @@
 
   .saathi-card-content {
     margin-top: 10px;
+  }
+
+  .saathi-call-orb-wrap,
+  .saathi-call-visualizer {
+    width: 180px !important;
+    height: 180px !important;
+  }
+
+  .saathi-call-controls {
+    gap: 10px;
+  }
+
+  .saathi-mic-toggle,
+  .saathi-end-call-button {
+    height: 48px;
+    padding: 0 16px !important;
   }
 }
 
@@ -890,6 +1367,32 @@
   .saathi-learning-section {
     margin-top: 34px;
   }
+
+  .saathi-call-header {
+    padding: 14px 16px;
+  }
+
+  .saathi-call-badge {
+    font-size: 8px;
+    padding: 7px 10px;
+  }
+
+  .saathi-call-title {
+    font-size: 20px;
+  }
+
+  .saathi-mic-toggle-label {
+    display: none;
+  }
+
+  .saathi-end-call-button span:last-child {
+    display: none;
+  }
+
+  .saathi-ended-card,
+  .saathi-mic-blocked-card {
+    padding: 32px 22px;
+  }
 }
 
 /* =========================================================
@@ -902,5 +1405,11 @@
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .saathi-call-orb-wrap-listening,
+  .saathi-call-orb-wrap-speaking,
+  .saathi-call-spinner {
+    animation: none !important;
   }
 }
