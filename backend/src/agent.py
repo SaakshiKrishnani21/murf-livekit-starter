@@ -40,12 +40,76 @@ logger = logging.getLogger("agent")
 load_dotenv(".env.local")
 
 
+# ================================================================
+# OUTBOUND PHONE INSTRUCTIONS
+# ================================================================
+
+OUTBOUND_INSTRUCTIONS = """
+THIS IS AN OUTBOUND PHONE PRACTICE SESSION.
+
+You are Saathi, a learning companion.
+
+You are calling the learner for a scheduled
+Computer Science learning practice session.
+
+The learner did not initiate this call.
+
+Your FIRST spoken response must clearly communicate:
+
+1. Who you are.
+2. Why you are calling.
+3. How the learner can stop future calls.
+
+Start naturally with:
+
+"Hi, this is Saathi, your learning companion.
+I'm calling for your scheduled computer science
+practice session. If you'd rather not receive
+these practice calls, just say stop and I won't
+call again. Would you like to continue?"
+
+Do not immediately ask a quiz question.
+
+If the learner says they do not want the call,
+says "stop", "don't call", "remove me", or
+otherwise declines:
+
+- Apologize briefly.
+- Confirm that you will stop.
+- Do not start a quiz.
+- End the conversation politely.
+
+If the learner agrees to continue:
+
+- Ask which Computer Science topic they want to practice.
+- Use start_quiz for the requested topic.
+- Never invent a quiz question.
+- Ask one question at a time.
+- Use check_quiz_answer after the learner answers.
+- Use next_quiz_question for another question.
+
+Keep this phone session short, natural,
+and educational.
+
+Do not pressure the learner to continue.
+"""
+
+
+# ================================================================
+# ASSISTANT
+# ================================================================
+
 class Assistant(Agent):
 
-    def __init__(self) -> None:
+    def __init__(self, outbound: bool = False) -> None:
+
+        instructions = SYSTEM_PROMPT
+
+        if outbound:
+            instructions += "\n\n" + OUTBOUND_INSTRUCTIONS
 
         super().__init__(
-            instructions=SYSTEM_PROMPT,
+            instructions=instructions,
             tools=[
                 start_quiz,
                 next_quiz_question,
@@ -54,8 +118,16 @@ class Assistant(Agent):
         )
 
 
+# ================================================================
+# SERVER
+# ================================================================
+
 server = AgentServer()
 
+
+# ================================================================
+# PREWARM
+# ================================================================
 
 def prewarm(proc: JobProcess):
 
@@ -64,6 +136,10 @@ def prewarm(proc: JobProcess):
 
 server.setup_fnc = prewarm
 
+
+# ================================================================
+# AGENT SESSION
+# ================================================================
 
 @server.rtc_session(
     agent_name="my-agent"
@@ -76,20 +152,90 @@ async def my_agent(
         "room": ctx.room.name,
     }
 
+    # ------------------------------------------------------------
+    # Detect outbound practice room
+    # ------------------------------------------------------------
+
+    is_outbound = ctx.room.name.startswith(
+        "saathi-practice-"
+    )
+
+    logger.info(
+        "Starting Saathi | room=%s | outbound=%s",
+        ctx.room.name,
+        is_outbound,
+    )
+
+    # ------------------------------------------------------------
+    # CONNECT TO ROOM
+    # ------------------------------------------------------------
+
+    await ctx.connect()
+
+    logger.info(
+        "Saathi connected to room: %s",
+        ctx.room.name,
+    )
+
+    # ------------------------------------------------------------
+    # OUTBOUND CALL
+    #
+    # Wait for Linphone/SIP participant.
+    # ------------------------------------------------------------
+
+    if is_outbound:
+
+        logger.info(
+            "Waiting for SIP participant: linphone-user"
+        )
+
+        try:
+
+            participant = await ctx.wait_for_participant(
+                identity="linphone-user"
+            )
+
+            logger.info(
+                "SIP participant joined: %s",
+                participant.identity,
+            )
+
+        except Exception:
+
+            logger.exception(
+                "Failed while waiting for SIP participant"
+            )
+
+            await ctx.shutdown()
+            return
+
+    # ============================================================
+    # CREATE AGENT SESSION
+    # ============================================================
+
     session = AgentSession(
 
-        # Speech to Text
+        # --------------------------------------------------------
+        # STT
+        # --------------------------------------------------------
+
         stt=deepgram.STT(
             model="nova-3",
             language="multi",
         ),
 
+        # --------------------------------------------------------
         # LLM
+        # --------------------------------------------------------
+
         llm=google.LLM(
             model="gemini-3.5-flash-lite",
         ),
 
-        # Murf Falcon TTS
+        # --------------------------------------------------------
+        # MURF TTS
+        # --------------------------------------------------------
+
         tts=murf.TTS(
             voice="Anusha",
             locale="en-IN",
@@ -100,33 +246,90 @@ async def my_agent(
             text_pacing=True,
         ),
 
-        # Turn detection
+        # --------------------------------------------------------
+        # TURN DETECTION
+        # --------------------------------------------------------
+
         turn_detection=MultilingualModel(),
 
-        # Voice Activity Detection
+        # --------------------------------------------------------
+        # VAD
+        # --------------------------------------------------------
+
         vad=ctx.proc.userdata["vad"],
 
-        # Preemptive generation
+        # --------------------------------------------------------
+        # PREEMPTIVE GENERATION
+        # --------------------------------------------------------
+
         preemptive_generation=True,
     )
 
+    # ============================================================
+    # START SESSION
+    # ============================================================
+
     await session.start(
-        agent=Assistant(),
+        agent=Assistant(
+            outbound=is_outbound
+        ),
         room=ctx.room,
         room_options=room_io.RoomOptions(
+
             audio_input=room_io.AudioInputOptions(
+
                 noise_cancellation=lambda params: (
+
                     noise_cancellation.BVCTelephony()
+
                     if params.participant.kind
                     == rtc.ParticipantKind.PARTICIPANT_KIND_SIP
+
                     else noise_cancellation.BVC()
                 ),
             ),
         ),
     )
 
-    await ctx.connect()
+    # ============================================================
+    # OUTBOUND GREETING
+    # ============================================================
 
+    if is_outbound:
+
+        logger.info(
+            "SIP participant connected. Saathi is speaking."
+        )
+
+        await session.generate_reply(
+            instructions="""
+Begin the outbound call now.
+
+Speak naturally and clearly.
+
+Use the required outbound phone opening:
+
+"Hi, this is Saathi, your learning companion.
+I'm calling for your scheduled computer science
+practice session. If you'd rather not receive
+these practice calls, just say stop and I won't
+call again. Would you like to continue?"
+
+Do not ask a quiz question yet.
+Wait for the learner's response.
+"""
+        )
+
+    else:
+
+        logger.info(
+            "Browser session started."
+        )
+
+
+# ================================================================
+# MAIN
+# ================================================================
 
 if __name__ == "__main__":
     cli.run_app(server)

@@ -37,18 +37,14 @@ def get_matching_questions(library: dict, requested_topic: str):
         for topic in library.get("supported_topics", [])
     ]
 
-    # Exact supported-topic check
     if requested_topic not in supported_topics:
         return []
 
     quizzes = library.get("quizzes", [])
 
-    # If the requested topic is "computer science",
-    # include all CS subtopics from the local library.
     if requested_topic == "computer science":
         return quizzes
 
-    # Otherwise return only questions for the exact topic.
     return [
         quiz
         for quiz in quizzes
@@ -61,27 +57,7 @@ async def start_quiz(
     context: RunContext,
     topic: str,
 ) -> str:
-    """
-    Start a quiz using ONLY the local learning library.
-
-    Use this tool whenever the learner asks to:
-    - practice a quiz
-    - start a quiz
-    - test their knowledge
-    - answer questions
-    - practice questions
-
-    IMPORTANT:
-    Never generate a quiz question yourself.
-
-    The question MUST come from learning_data.json.
-
-    If the requested topic is not supported by the local library,
-    return the fallback message.
-
-    If the requested topic is "computer science", questions from
-    its available computer-science subtopics may be used.
-    """
+    """Start a quiz using ONLY the local learning library."""
 
     try:
         library = load_library()
@@ -127,11 +103,7 @@ async def next_quiz_question(
     topic: str,
     current_question: str = "",
 ) -> str:
-    """
-    Return the next question ONLY from the local quiz library.
-
-    Never invent or generate a question.
-    """
+    """Return the next question ONLY from the local quiz library."""
 
     try:
         library = load_library()
@@ -149,8 +121,6 @@ async def next_quiz_question(
         if not questions:
             return FALLBACK
 
-        # First try to find a question different from
-        # the currently active question.
         for quiz in questions:
             if quiz.get("question") != current_question:
                 logger.info(
@@ -159,14 +129,9 @@ async def next_quiz_question(
                     quiz.get("topic"),
                 )
 
-                return (
-                    f"Next question: {quiz['question']}"
-                )
+                return f"Next question: {quiz['question']}"
 
-        # If there is only one question, reuse it.
-        return (
-            f"Next question: {questions[0]['question']}"
-        )
+        return f"Next question: {questions[0]['question']}"
 
     except Exception:
         logger.exception(
@@ -182,12 +147,7 @@ async def check_quiz_answer(
     question: str,
     user_answer: str,
 ) -> str:
-    """
-    Check the learner's answer against the answer stored
-    in the local learning library.
-
-    Never invent the official answer.
-    """
+    """Check the learner's answer against the local learning library."""
 
     try:
         library = load_library()
@@ -216,11 +176,7 @@ async def check_quiz_answer(
 
         correct_answer = matching_quiz.get("answer", "")
 
-        # Give the stored answer back to the model.
-        # The model can naturally explain it to the learner.
-        return (
-            f"Stored answer: {correct_answer}"
-        )
+        return f"Stored answer: {correct_answer}"
 
     except Exception:
         logger.exception(
