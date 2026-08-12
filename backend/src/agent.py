@@ -34,6 +34,10 @@ from learning import (
     check_quiz_answer,
 )
 
+from escalation import create_escalation
+
+from memory import lookup_caller, save_caller_memory
+
 
 logger = logging.getLogger("agent")
 
@@ -114,6 +118,9 @@ class Assistant(Agent):
                 start_quiz,
                 next_quiz_question,
                 check_quiz_answer,
+                create_escalation,
+                lookup_caller,
+                save_caller_memory,
             ],
         )
 
