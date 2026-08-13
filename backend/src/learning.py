@@ -176,6 +176,21 @@ async def check_quiz_answer(
 
         correct_answer = matching_quiz.get("answer", "")
 
+        # ------------------------------------------------------------
+        # Day 8: mark this call as having reached the success
+        # condition — the learner completed a quiz exercise (a
+        # question was asked and their answer was checked). This
+        # only touches in-memory per-call state (AgentSession
+        # userdata), never the transcript or any personal info.
+        # ------------------------------------------------------------
+        try:
+            userdata = context.session.userdata  # type: ignore[attr-defined]
+            if isinstance(userdata, dict):
+                userdata["exercise_completed"] = True
+                userdata["topic"] = requested_topic
+        except Exception:
+            pass
+
         return f"Stored answer: {correct_answer}"
 
     except Exception:
