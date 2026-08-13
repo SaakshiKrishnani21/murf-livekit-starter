@@ -1,4 +1,5 @@
 import logging
+import uuid
 
 from dotenv import load_dotenv
 from livekit import rtc
@@ -7,6 +8,8 @@ from livekit.agents import (
     Agent,
     AgentServer,
     AgentSession,
+    CloseEvent,
+    CloseReason,
     JobContext,
     JobProcess,
     cli,
@@ -22,10 +25,6 @@ from livekit.plugins import (
     silero,
 )
 
-from livekit.plugins.turn_detector.multilingual import (
-    MultilingualModel,
-)
-
 from prompt import SYSTEM_PROMPT
 
 from learning import (
@@ -37,6 +36,8 @@ from learning import (
 from escalation import create_escalation
 
 from memory import lookup_caller, save_caller_memory
+
+from calls_store import start_call, end_call
 
 
 logger = logging.getLogger("agent")
@@ -137,7 +138,10 @@ server = AgentServer()
 # ================================================================
 
 def prewarm(proc: JobProcess):
-
+    """
+    Load Silero VAD once when the worker starts instead of loading
+    it every time a new session is created.
+    """
     proc.userdata["vad"] = silero.VAD.load()
 
 
@@ -172,6 +176,30 @@ async def my_agent(
         ctx.room.name,
         is_outbound,
     )
+
+    # ------------------------------------------------------------
+    # DAY 8: CALL ANALYTICS — record that a call has started
+    #
+    # This row is what makes "Total calls" on the dashboard real.
+    # It's written the moment the agent picks up the room, before
+    # we know how the call will end. end_call() below fills in the
+    # outcome once the call is over.
+    # ------------------------------------------------------------
+
+    call_id = uuid.uuid4().hex[:12]
+    call_type = "sip" if is_outbound else "browser"
+
+    try:
+        start_call(
+            call_id=call_id,
+            room_name=ctx.room.name,
+            call_type=call_type,
+        )
+    except Exception:
+        logger.exception(
+            "Failed to record call start for call_id=%s",
+            call_id,
+        )
 
     # ------------------------------------------------------------
     # CONNECT TO ROOM
@@ -213,6 +241,18 @@ async def my_agent(
                 "Failed while waiting for SIP participant"
             )
 
+            try:
+                end_call(
+                    call_id=call_id,
+                    status="failed",
+                    outcome_reason="sip_connection_failed",
+                )
+            except Exception:
+                logger.exception(
+                    "Failed to record call outcome for call_id=%s",
+                    call_id,
+                )
+
             await ctx.shutdown()
             return
 
@@ -221,6 +261,19 @@ async def my_agent(
     # ============================================================
 
     session = AgentSession(
+
+        # --------------------------------------------------------
+        # DAY 8: per-call state used to decide success/failure.
+        # "exercise_completed" is flipped to True inside
+        # learning.check_quiz_answer() once the learner finishes a
+        # quiz question — that is this project's definition of a
+        # successful call.
+        # --------------------------------------------------------
+
+        userdata={
+            "exercise_completed": False,
+            "topic": None,
+        },
 
         # --------------------------------------------------------
         # STT
@@ -255,9 +308,16 @@ async def my_agent(
 
         # --------------------------------------------------------
         # TURN DETECTION
+        #
+        # TEMPORARY DEBUGGING CHANGE:
+        # Use Silero VAD only instead of MultilingualModel.
+        #
+        # The previous MultilingualModel was producing:
+        # "Error predicting end of turn"
+        # and TimeoutError in your logs.
         # --------------------------------------------------------
 
-        turn_detection=MultilingualModel(),
+        turn_detection="vad",
 
         # --------------------------------------------------------
         # VAD
@@ -267,10 +327,61 @@ async def my_agent(
 
         # --------------------------------------------------------
         # PREEMPTIVE GENERATION
+        #
+        # TEMPORARILY DISABLED while debugging the echo and
+        # overlapping/early responses.
         # --------------------------------------------------------
 
-        preemptive_generation=True,
+        preemptive_generation=False,
     )
+
+    # ============================================================
+    # DAY 8: RECORD CALL OUTCOME ON CLOSE
+    #
+    # AgentSession emits "close" exactly once a call is genuinely
+    # over (participant left, caller ended it, the job shut down,
+    # or an error occurred) — the right moment to write the final
+    # outcome.
+    # ============================================================
+
+    def _on_session_close(ev: CloseEvent) -> None:
+
+        userdata = session.userdata or {}
+
+        if userdata.get("exercise_completed"):
+            status = "success"
+            outcome_reason = "exercise_completed"
+
+        elif ev.reason == CloseReason.ERROR:
+            status = "failed"
+            outcome_reason = "error"
+
+        else:
+            status = "failed"
+            outcome_reason = "no_exercise_completed"
+
+        try:
+            end_call(
+                call_id=call_id,
+                status=status,
+                outcome_reason=outcome_reason,
+                topic=userdata.get("topic"),
+            )
+        except Exception:
+            logger.exception(
+                "Failed to record call outcome for call_id=%s",
+                call_id,
+            )
+
+        logger.info(
+            "Call ended | call_id=%s status=%s reason=%s close_reason=%s",
+            call_id,
+            status,
+            outcome_reason,
+            ev.reason,
+        )
+
+    session.on("close", _on_session_close)
 
     # ============================================================
     # START SESSION
