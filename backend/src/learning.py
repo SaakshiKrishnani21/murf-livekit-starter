@@ -52,6 +52,37 @@ def get_matching_questions(library: dict, requested_topic: str):
     ]
 
 
+# ================================================================
+# QUIZ PROGRESS STATE
+#
+# Bugfix: the previous implementation tracked progress only by
+# comparing against the single most recently asked question's text
+# (an LLM-supplied argument). That meant it could only ever
+# distinguish two questions apart and would oscillate between them
+# forever instead of working through the full library — e.g. a
+# "data structures" quiz with 3 questions would loop between
+# question 1 and question 2 and never reach question 3.
+#
+# Progress is now tracked as a list of already-asked question IDs
+# in per-call session state (context.session.userdata), which is
+# authoritative regardless of exactly what text the LLM echoes back.
+# ================================================================
+
+def _get_quiz_state(userdata, requested_topic: str):
+    """Get (or reset) the quiz progress state for the requested topic."""
+
+    if not isinstance(userdata, dict):
+        return None
+
+    state = userdata.get("quiz_state")
+
+    if not state or state.get("topic") != requested_topic:
+        state = {"topic": requested_topic, "asked_ids": [], "active_id": None}
+        userdata["quiz_state"] = state
+
+    return state
+
+
 @function_tool()
 async def start_quiz(
     context: RunContext,
@@ -81,6 +112,18 @@ async def start_quiz(
 
         quiz = questions[0]
 
+        try:
+            userdata = context.session.userdata  # type: ignore[attr-defined]
+            # Always start fresh progress for a new start_quiz call.
+            if isinstance(userdata, dict):
+                userdata["quiz_state"] = {
+                    "topic": requested_topic,
+                    "asked_ids": [quiz["id"]],
+                    "active_id": quiz["id"],
+                }
+        except Exception:
+            pass
+
         logger.info(
             "Starting quiz: requested_topic=%s, question_topic=%s",
             requested_topic,
@@ -103,7 +146,11 @@ async def next_quiz_question(
     topic: str,
     current_question: str = "",
 ) -> str:
-    """Return the next question ONLY from the local quiz library."""
+    """
+    Return the next, not-yet-asked question from the local quiz
+    library for the given topic. Cycles back to the beginning only
+    once every question in the topic has been asked.
+    """
 
     try:
         library = load_library()
@@ -121,14 +168,43 @@ async def next_quiz_question(
         if not questions:
             return FALLBACK
 
+        try:
+            userdata = context.session.userdata  # type: ignore[attr-defined]
+        except Exception:
+            userdata = None
+
+        state = _get_quiz_state(userdata, requested_topic)
+
+        if state is not None:
+            asked_ids = state.get("asked_ids", [])
+            remaining = [q for q in questions if q.get("id") not in asked_ids]
+
+            if not remaining:
+                # Every question in this topic has been asked —
+                # cycle back to the start rather than repeating the
+                # same one or two questions forever.
+                asked_ids = []
+                remaining = questions
+
+            quiz = remaining[0]
+            asked_ids.append(quiz.get("id"))
+            state["asked_ids"] = asked_ids
+            state["active_id"] = quiz.get("id")
+
+            logger.info(
+                "Next quiz question: topic=%s, question_id=%s, asked_so_far=%d/%d",
+                requested_topic,
+                quiz.get("id"),
+                len(asked_ids),
+                len(questions),
+            )
+
+            return f"Next question: {quiz['question']}"
+
+        # Fallback if session state is unavailable for any reason:
+        # old text-comparison behavior, better than nothing.
         for quiz in questions:
             if quiz.get("question") != current_question:
-                logger.info(
-                    "Next quiz question: topic=%s, question_topic=%s",
-                    requested_topic,
-                    quiz.get("topic"),
-                )
-
                 return f"Next question: {quiz['question']}"
 
         return f"Next question: {questions[0]['question']}"
@@ -162,14 +238,32 @@ async def check_quiz_answer(
         if not questions:
             return FALLBACK
 
+        try:
+            userdata = context.session.userdata  # type: ignore[attr-defined]
+        except Exception:
+            userdata = None
+
         matching_quiz = None
 
-        for quiz in questions:
-            if normalize_topic(
-                quiz.get("question", "")
-            ) == normalize_topic(question):
-                matching_quiz = quiz
-                break
+        # Prefer the actively-tracked question from session state —
+        # authoritative and immune to the LLM mis-transcribing or
+        # paraphrasing the question text back to us.
+        state = userdata.get("quiz_state") if isinstance(userdata, dict) else None
+
+        if state and state.get("topic") == requested_topic and state.get("active_id"):
+            for quiz in questions:
+                if quiz.get("id") == state["active_id"]:
+                    matching_quiz = quiz
+                    break
+
+        # Fallback: match by question text (old behavior).
+        if matching_quiz is None:
+            for quiz in questions:
+                if normalize_topic(
+                    quiz.get("question", "")
+                ) == normalize_topic(question):
+                    matching_quiz = quiz
+                    break
 
         if matching_quiz is None:
             return FALLBACK
@@ -184,7 +278,6 @@ async def check_quiz_answer(
         # userdata), never the transcript or any personal info.
         # ------------------------------------------------------------
         try:
-            userdata = context.session.userdata  # type: ignore[attr-defined]
             if isinstance(userdata, dict):
                 userdata["exercise_completed"] = True
                 userdata["topic"] = requested_topic
