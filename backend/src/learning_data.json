@@ -1,127 +1,289 @@
 {
-  "library_name": "Saathi Computer Science Quiz Library",
-  "data_mode": "local",
-  "supported_topics": [
-    "computer science",
-    "data structures",
-    "algorithms",
-    "programming",
-    "object oriented programming",
-    "dbms",
-    "operating systems",
-    "computer networks",
-    "artificial intelligence",
-    "web development"
-  ],
-  "fallback_message": "Sorry, I don't currently have this topic in my library.",
-  "quizzes": [
-    {
-      "id": "cs_001",
-      "topic": "data structures",
-      "question": "Which data structure follows the LIFO principle?",
-      "answer": "A stack follows the LIFO principle, which means Last In, First Out."
-    },
-    {
-      "id": "cs_002",
-      "topic": "data structures",
-      "question": "Which data structure follows the FIFO principle?",
-      "answer": "A queue follows the FIFO principle, which means First In, First Out."
-    },
-    {
-      "id": "cs_003",
-      "topic": "data structures",
-      "question": "What is a linked list?",
-      "answer": "A linked list is a linear data structure made up of nodes, where each node contains data and a reference to another node."
-    },
-    {
-      "id": "cs_004",
-      "topic": "algorithms",
-      "question": "What is binary search?",
-      "answer": "Binary search is an algorithm that searches a sorted collection by repeatedly dividing the search space into two halves."
-    },
-    {
-      "id": "cs_005",
-      "topic": "algorithms",
-      "question": "What is the time complexity of binary search?",
-      "answer": "The time complexity of binary search is O(log n)."
-    },
-    {
-      "id": "cs_006",
-      "topic": "programming",
-      "question": "What is a variable?",
-      "answer": "A variable is a named storage location used to store a value that can change during program execution."
-    },
-    {
-      "id": "cs_007",
-      "topic": "object oriented programming",
-      "question": "What is inheritance?",
-      "answer": "Inheritance is an object-oriented programming concept where one class can acquire properties and methods from another class."
-    },
-    {
-      "id": "cs_008",
-      "topic": "object oriented programming",
-      "question": "What is polymorphism?",
-      "answer": "Polymorphism means that the same interface or method can behave differently depending on the object using it."
-    },
-    {
-      "id": "cs_009",
-      "topic": "dbms",
-      "question": "What is a primary key?",
-      "answer": "A primary key is a column or combination of columns that uniquely identifies each record in a database table."
-    },
-    {
-      "id": "cs_010",
-      "topic": "dbms",
-      "question": "What is normalization in DBMS?",
-      "answer": "Normalization is the process of organizing database tables to reduce data redundancy and improve data integrity."
-    },
-    {
-      "id": "cs_011",
-      "topic": "operating systems",
-      "question": "What is a process?",
-      "answer": "A process is a program that is currently being executed by the operating system."
-    },
-    {
-      "id": "cs_012",
-      "topic": "operating systems",
-      "question": "What is deadlock?",
-      "answer": "Deadlock is a situation where processes are waiting for resources held by each other and none of them can proceed."
-    },
-    {
-      "id": "cs_013",
-      "topic": "computer networks",
-      "question": "What is an IP address?",
-      "answer": "An IP address is a numerical identifier assigned to a device on a network."
-    },
-    {
-      "id": "cs_014",
-      "topic": "computer networks",
-      "question": "What is HTTP?",
-      "answer": "HTTP stands for HyperText Transfer Protocol and is used for communication between web clients and servers."
-    },
-    {
-      "id": "cs_015",
-      "topic": "artificial intelligence",
-      "question": "What is machine learning?",
-      "answer": "Machine learning is a branch of artificial intelligence where systems learn patterns from data to make predictions or decisions."
-    },
-    {
-      "id": "cs_016",
-      "topic": "artificial intelligence",
-      "question": "What is supervised learning?",
-      "answer": "Supervised learning is a machine learning approach where a model learns from labeled training data."
-    },
-    {
-      "id": "cs_017",
-      "topic": "web development",
-      "question": "What does HTML stand for?",
-      "answer": "HTML stands for HyperText Markup Language and is used to structure content on web pages."
-    },
-    {
-      "id": "cs_018",
-      "topic": "web development",
-      "question": "What does CSS stand for?",
-      "answer": "CSS stands for Cascading Style Sheets and is used to style and format web pages."
-    }
-  ]
+    "library_name": "Saathi Computer Science Quiz Library",
+    "data_mode": "local",
+    "supported_topics": [
+        "computer science",
+        "data structures",
+        "algorithms",
+        "programming",
+        "object oriented programming",
+        "dbms",
+        "operating systems",
+        "computer networks",
+        "artificial intelligence",
+        "web development"
+    ],
+    "fallback_message": "Sorry, I don't currently have this topic in my library.",
+    "quizzes": [
+        {
+            "id": "cs_001",
+            "topic": "data structures",
+            "question": "Which data structure follows the LIFO principle?",
+            "answer": "A stack follows the LIFO principle, which means Last In, First Out."
+        },
+        {
+            "id": "cs_002",
+            "topic": "data structures",
+            "question": "Which data structure follows the FIFO principle?",
+            "answer": "A queue follows the FIFO principle, which means First In, First Out."
+        },
+        {
+            "id": "cs_003",
+            "topic": "data structures",
+            "question": "What is a linked list?",
+            "answer": "A linked list is a linear data structure made up of nodes, where each node contains data and a reference to another node."
+        },
+        {
+            "id": "cs_019",
+            "topic": "data structures",
+            "question": "What is a binary tree?",
+            "answer": "A binary tree is a hierarchical data structure in which each node has at most two children, referred to as the left and right child."
+        },
+        {
+            "id": "cs_020",
+            "topic": "data structures",
+            "question": "What is a hash table?",
+            "answer": "A hash table is a data structure that maps keys to values using a hash function, allowing very fast average-case lookup, insertion, and deletion."
+        },
+        {
+            "id": "cs_004",
+            "topic": "algorithms",
+            "question": "What is binary search?",
+            "answer": "Binary search is an algorithm that searches a sorted collection by repeatedly dividing the search space into two halves."
+        },
+        {
+            "id": "cs_005",
+            "topic": "algorithms",
+            "question": "What is the time complexity of binary search?",
+            "answer": "The time complexity of binary search is O(log n)."
+        },
+        {
+            "id": "cs_021",
+            "topic": "algorithms",
+            "question": "What is recursion?",
+            "answer": "Recursion is when a function calls itself, directly or indirectly, to solve a problem by breaking it into smaller subproblems."
+        },
+        {
+            "id": "cs_022",
+            "topic": "algorithms",
+            "question": "What is bubble sort?",
+            "answer": "Bubble sort is a simple sorting algorithm that repeatedly swaps adjacent elements if they are in the wrong order until the list is sorted."
+        },
+        {
+            "id": "cs_023",
+            "topic": "algorithms",
+            "question": "What does Big-O notation describe?",
+            "answer": "Big-O notation describes the upper bound of an algorithm's running time or space requirement as the input size grows."
+        },
+        {
+            "id": "cs_006",
+            "topic": "programming",
+            "question": "What is a variable?",
+            "answer": "A variable is a named storage location used to store a value that can change during program execution."
+        },
+        {
+            "id": "cs_024",
+            "topic": "programming",
+            "question": "What is a function?",
+            "answer": "A function is a reusable block of code that performs a specific task and can accept inputs and return an output."
+        },
+        {
+            "id": "cs_025",
+            "topic": "programming",
+            "question": "What is a loop?",
+            "answer": "A loop is a programming construct that repeats a block of code as long as a specified condition is true."
+        },
+        {
+            "id": "cs_026",
+            "topic": "programming",
+            "question": "What is an array?",
+            "answer": "An array is a collection of elements of the same type, stored in contiguous memory and accessed using an index."
+        },
+        {
+            "id": "cs_027",
+            "topic": "programming",
+            "question": "What is a conditional statement?",
+            "answer": "A conditional statement, such as an if-else statement, lets a program execute different code depending on whether a condition is true or false."
+        },
+        {
+            "id": "cs_007",
+            "topic": "object oriented programming",
+            "question": "What is inheritance?",
+            "answer": "Inheritance is an object-oriented programming concept where one class can acquire properties and methods from another class."
+        },
+        {
+            "id": "cs_008",
+            "topic": "object oriented programming",
+            "question": "What is polymorphism?",
+            "answer": "Polymorphism means that the same interface or method can behave differently depending on the object using it."
+        },
+        {
+            "id": "cs_028",
+            "topic": "object oriented programming",
+            "question": "What is encapsulation?",
+            "answer": "Encapsulation is bundling data and the methods that operate on it into a single unit, and restricting direct access to some of the object's components."
+        },
+        {
+            "id": "cs_029",
+            "topic": "object oriented programming",
+            "question": "What is abstraction?",
+            "answer": "Abstraction means hiding complex implementation details and exposing only the essential features of an object."
+        },
+        {
+            "id": "cs_030",
+            "topic": "object oriented programming",
+            "question": "What is the difference between a class and an object?",
+            "answer": "A class is a blueprint that defines properties and behaviors, while an object is a specific instance created from that class."
+        },
+        {
+            "id": "cs_009",
+            "topic": "dbms",
+            "question": "What is a primary key?",
+            "answer": "A primary key is a column or combination of columns that uniquely identifies each record in a database table."
+        },
+        {
+            "id": "cs_010",
+            "topic": "dbms",
+            "question": "What is normalization in DBMS?",
+            "answer": "Normalization is the process of organizing database tables to reduce data redundancy and improve data integrity."
+        },
+        {
+            "id": "cs_031",
+            "topic": "dbms",
+            "question": "What is a foreign key?",
+            "answer": "A foreign key is a column in one table that references the primary key of another table, used to link related data."
+        },
+        {
+            "id": "cs_032",
+            "topic": "dbms",
+            "question": "What does SQL stand for?",
+            "answer": "SQL stands for Structured Query Language, and it is used to create, read, update, and delete data in relational databases."
+        },
+        {
+            "id": "cs_033",
+            "topic": "dbms",
+            "question": "What is a JOIN in SQL?",
+            "answer": "A JOIN combines rows from two or more tables based on a related column between them."
+        },
+        {
+            "id": "cs_011",
+            "topic": "operating systems",
+            "question": "What is a process?",
+            "answer": "A process is a program that is currently being executed by the operating system."
+        },
+        {
+            "id": "cs_012",
+            "topic": "operating systems",
+            "question": "What is deadlock?",
+            "answer": "Deadlock is a situation where processes are waiting for resources held by each other and none of them can proceed."
+        },
+        {
+            "id": "cs_034",
+            "topic": "operating systems",
+            "question": "What is a thread?",
+            "answer": "A thread is the smallest unit of execution within a process, and a single process can have multiple threads sharing the same memory space."
+        },
+        {
+            "id": "cs_035",
+            "topic": "operating systems",
+            "question": "What is virtual memory?",
+            "answer": "Virtual memory is a technique that lets the operating system use disk space to extend the available RAM, giving programs the illusion of more memory than physically exists."
+        },
+        {
+            "id": "cs_036",
+            "topic": "operating systems",
+            "question": "What is CPU scheduling?",
+            "answer": "CPU scheduling is the process by which the operating system decides which process in the ready queue gets access to the CPU next."
+        },
+        {
+            "id": "cs_013",
+            "topic": "computer networks",
+            "question": "What is an IP address?",
+            "answer": "An IP address is a numerical identifier assigned to a device on a network."
+        },
+        {
+            "id": "cs_014",
+            "topic": "computer networks",
+            "question": "What is HTTP?",
+            "answer": "HTTP stands for HyperText Transfer Protocol and is used for communication between web clients and servers."
+        },
+        {
+            "id": "cs_037",
+            "topic": "computer networks",
+            "question": "What is DNS?",
+            "answer": "DNS, the Domain Name System, translates human-readable domain names into the IP addresses computers use to identify each other."
+        },
+        {
+            "id": "cs_038",
+            "topic": "computer networks",
+            "question": "What is TCP?",
+            "answer": "TCP, Transmission Control Protocol, is a connection-oriented protocol that ensures reliable, ordered delivery of data between devices."
+        },
+        {
+            "id": "cs_039",
+            "topic": "computer networks",
+            "question": "What is a firewall?",
+            "answer": "A firewall is a security system that monitors and controls incoming and outgoing network traffic based on defined security rules."
+        },
+        {
+            "id": "cs_015",
+            "topic": "artificial intelligence",
+            "question": "What is machine learning?",
+            "answer": "Machine learning is a branch of artificial intelligence where systems learn patterns from data to make predictions or decisions."
+        },
+        {
+            "id": "cs_016",
+            "topic": "artificial intelligence",
+            "question": "What is supervised learning?",
+            "answer": "Supervised learning is a machine learning approach where a model learns from labeled training data."
+        },
+        {
+            "id": "cs_040",
+            "topic": "artificial intelligence",
+            "question": "What is unsupervised learning?",
+            "answer": "Unsupervised learning is a machine learning approach where a model finds patterns or structure in data that has no labels."
+        },
+        {
+            "id": "cs_041",
+            "topic": "artificial intelligence",
+            "question": "What is a neural network?",
+            "answer": "A neural network is a computing system loosely inspired by the brain, made of layers of interconnected nodes that learn to recognize patterns in data."
+        },
+        {
+            "id": "cs_042",
+            "topic": "artificial intelligence",
+            "question": "What is natural language processing?",
+            "answer": "Natural language processing, or NLP, is a field of AI focused on enabling computers to understand, interpret, and generate human language."
+        },
+        {
+            "id": "cs_017",
+            "topic": "web development",
+            "question": "What does HTML stand for?",
+            "answer": "HTML stands for HyperText Markup Language and is used to structure content on web pages."
+        },
+        {
+            "id": "cs_018",
+            "topic": "web development",
+            "question": "What does CSS stand for?",
+            "answer": "CSS stands for Cascading Style Sheets and is used to style and format web pages."
+        },
+        {
+            "id": "cs_043",
+            "topic": "web development",
+            "question": "What is JavaScript used for?",
+            "answer": "JavaScript is a programming language used to add interactivity and dynamic behavior to web pages."
+        },
+        {
+            "id": "cs_044",
+            "topic": "web development",
+            "question": "What is an API?",
+            "answer": "An API, or Application Programming Interface, is a set of rules that lets different software applications communicate with each other."
+        },
+        {
+            "id": "cs_045",
+            "topic": "web development",
+            "question": "What is responsive design?",
+            "answer": "Responsive design is an approach to building web pages so they adapt and look good on screens of different sizes, from phones to desktops."
+        }
+    ]
 }

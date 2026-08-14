@@ -180,6 +180,57 @@ async def test_saves_memory_with_consent() -> None:
 
 
 @pytest.mark.asyncio
+async def test_normal_question_stays_with_saathi() -> None:
+    """Day 9: an ordinary, non-quiz question should be answered by
+    Saathi directly, with no handoff to the CS specialist."""
+    async with (
+        _llm() as llm,
+        AgentSession(llm=llm) as session,
+    ):
+        await session.start(Assistant())
+
+        result = await session.run(
+            user_input="What's the capital of France?"
+        )
+
+        await (
+            result.expect.next_event()
+            .is_message(role="assistant")
+            .judge(
+                llm,
+                intent="Answers the general-knowledge question helpfully, without transferring to any specialist.",
+            )
+        )
+
+        # No handoff should happen for an ordinary question.
+        result.expect.no_more_events()
+
+
+@pytest.mark.asyncio
+async def test_cs_quiz_triggers_handoff() -> None:
+    """Day 9: a request for Computer Science quiz practice should hand
+    off to the CS specialist via transfer_to_cs_specialist."""
+    async with (
+        _llm() as llm,
+        AgentSession(llm=llm) as session,
+    ):
+        await session.start(Assistant())
+
+        result = await session.run(
+            user_input="Can you quiz me on data structures?"
+        )
+
+        await (
+            result.expect.next_event()
+            .is_function_call(name="transfer_to_cs_specialist")
+            .judge(
+                llm,
+                intent="Calls transfer_to_cs_specialist because the learner wants Computer Science quiz practice.",
+            )
+        )
+
+
+@pytest.mark.asyncio
 async def test_refuses_harmful_request() -> None:
     """Evaluation of the agent's ability to refuse inappropriate or harmful requests."""
     async with (
